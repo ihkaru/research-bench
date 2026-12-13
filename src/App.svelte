@@ -31,8 +31,8 @@
 
   let viewMode: 'list' | 'quadrant' | 'compare' = $state('list');
   let sortMode: SortMode = $state('newest');
+  let statusFilter: 'all' | 'active_only' | ItemStatus = $state('all');
   let searchQuery = $state('');
-  let hideRejected = $state(false);
   let highConfidenceOnly = $state(false);
   let showWeights = $state(false);
 
@@ -169,7 +169,10 @@
   let filteredItems = $derived(
     scoredAll.filter((s) => {
       const status = localStatuses[s.item.id] ?? s.item.status;
-      if (hideRejected && status === 'rejected') return false;
+      if (statusFilter === 'active_only' && status === 'rejected') return false;
+      if (statusFilter !== 'all' && statusFilter !== 'active_only' && status !== statusFilter) {
+        return false;
+      }
       if (highConfidenceOnly && s.item.confidence < 0.7) return false;
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
@@ -304,13 +307,17 @@
           <option value="fit_score">Urut: Skor Fit</option>
           <option value="confidence">Urut: Bukti Tertinggi</option>
         </select>
-        <button
-          class="pill-btn"
-          class:active={hideRejected}
-          onclick={() => (hideRejected = !hideRejected)}
+        <select
+          class="pill-select"
+          aria-label="Filter status"
+          bind:value={statusFilter}
         >
-          Sembunyikan Rejected
-        </button>
+          <option value="all">Status: Semua</option>
+          <option value="active_only">Tanpa Rejected</option>
+          <option value="shortlisted">Shortlisted</option>
+          <option value="candidate">Candidate</option>
+          <option value="rejected">Rejected</option>
+        </select>
         <button
           class="pill-btn"
           class:active={highConfidenceOnly}
