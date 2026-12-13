@@ -1,0 +1,42 @@
+{
+  "workspace_id": "ai-coding-tools-2026",
+  "title": "Benchmark AI Coding Stack",
+  "primary_cost_key": "monthly_cost_usd",
+  "secondary_cost_key": "ram_mb",
+  "primary_return_key": "task_pass_rate",
+  "dimensions": [
+    {
+      "key": "monthly_cost_usd",
+      "label": "Biaya Langganan / Bulan",
+      "short_label": "Biaya",
+      "group": "cost",
+      "type": "currency_usd",
+      "unit": "$/bln",
+      "polarity": "lower_is_better",
+      "weight": 0.30,
+      "show_in_list": true
+    },
+    {
+      "key": "ram_mb",
+      "label": "Konsumsi RAM Lokal",
+      "short_label": "RAM",
+      "group": "cost",
+      "type": "number",
+      "unit": "MB",
+      "polarity": "lower_is_better",
+      "weight": 0.20,
+      "show_in_list": true
+    },
+    {
+      "key": "task_pass_rate",
+      "label": "Akurasi Penyelesaian Task",
+      "short_label": "Akurasi",
+      "group": "return",
+      "type": "percent",
+      "unit": "%",
+      "polarity": "higher_is_better",
+      "weight": 0.50,
+      "show_in_list": true
+    }
+  ]
+}

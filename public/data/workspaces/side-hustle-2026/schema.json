@@ -1,0 +1,73 @@
+{
+  "workspace_id": "side-hustle-2026",
+  "title": "Benchmark Side Hustle 2026",
+  "primary_cost_key": "initial_capital",
+  "secondary_cost_key": "weekly_hours",
+  "primary_return_key": "monthly_net_idr",
+  "derived_metrics": [
+    {
+      "id": "ehr_idr",
+      "label": "Effective Hourly Rate",
+      "formula": "monthly_net_idr / (weekly_hours * 4.33)",
+      "type": "currency_idr",
+      "unit": "/jam"
+    }
+  ],
+  "dimensions": [
+    {
+      "key": "learning_hours",
+      "label": "Waktu Belajar Awal",
+      "short_label": "Belajar",
+      "group": "cost",
+      "type": "hours",
+      "unit": "jam",
+      "polarity": "lower_is_better",
+      "weight": 0.15,
+      "show_in_list": false
+    },
+    {
+      "key": "weekly_hours",
+      "label": "Waktu Luang / Minggu",
+      "short_label": "Waktu",
+      "group": "cost",
+      "type": "hours",
+      "unit": "jam/mgg",
+      "polarity": "lower_is_better",
+      "weight": 0.25,
+      "show_in_list": true
+    },
+    {
+      "key": "initial_capital",
+      "label": "Modal Awal + Tools",
+      "short_label": "Modal",
+      "group": "cost",
+      "type": "currency_idr",
+      "unit": "Rp",
+      "polarity": "lower_is_better",
+      "weight": 0.20,
+      "show_in_list": true
+    },
+    {
+      "key": "hr_dependency",
+      "label": "Ketergantungan SDM",
+      "short_label": "SDM",
+      "group": "cost",
+      "type": "score_1_5",
+      "scale_labels": ["", "Solo", "Sesekali Freelancer", "Butuh Partner", "Tim Kecil", "Operasional Penuh"],
+      "polarity": "lower_is_better",
+      "weight": 0.10,
+      "show_in_list": false
+    },
+    {
+      "key": "monthly_net_idr",
+      "label": "Potensi Net / Bulan",
+      "short_label": "Net/Bln",
+      "group": "return",
+      "type": "currency_range_idr",
+      "unit": "Rp/bln",
+      "polarity": "higher_is_better",
+      "weight": 0.30,
+      "show_in_list": true
+    }
+  ]
+}

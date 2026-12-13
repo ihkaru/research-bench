@@ -1,0 +1,27 @@
+{
+  "name": "research-bench",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "validate": "bun run scripts/validate-data.ts",
+    "test": "bun test",
+    "gauntlet": "bun run validate && bun run check && bun test && bun run build"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "5.0.3",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^22.0.0",
+    "svelte": "^5.0.0",
+    "svelte-check": "^4.0.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  },
+  "dependencies": {
+    "lucide-svelte": "^0.469.0"
+  }
+}

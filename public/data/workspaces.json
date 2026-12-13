@@ -1,0 +1,17 @@
+{
+  "default_workspace": "side-hustle-2026",
+  "workspaces": [
+    {
+      "id": "side-hustle-2026",
+      "title": "Benchmark Side Hustle 2026",
+      "subtitle": "Evaluasi objektif Cost (Waktu Belajar, Jam Luang, Modal, SDM) vs Potensi Profit berbasis bukti Threads",
+      "updated_at": "2026-12-13"
+    },
+    {
+      "id": "ai-coding-tools-2026",
+      "title": "Benchmark AI Coding Stack",
+      "subtitle": "Contoh riset lintas domain: Biaya bulanan, RAM, latensi, dan kualitas output",
+      "updated_at": "2026-12-13"
+    }
+  ]
+}
