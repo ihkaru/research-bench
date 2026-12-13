@@ -117,6 +117,29 @@
         {#if activeTab === 'overview'}
           <p class="summary">{scored.item.summary}</p>
 
+          {#if scored.item.evidence.length > 0}
+            {@const primaryEv = scored.item.evidence[0]}
+            <div class="source-actions">
+              <a
+                class="source-primary-btn"
+                href={primaryEv.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ExternalLink size={15} />
+                <span>Lihat Post Asli ({primaryEv.author})</span>
+              </a>
+              {#if scored.item.evidence.length > 1}
+                <button
+                  class="pill-btn"
+                  onclick={() => (activeTab = 'evidence')}
+                >
+                  +{scored.item.evidence.length - 1} sumber lainnya
+                </button>
+              {/if}
+            </div>
+          {/if}
+
           {#if scored.ehrIdr !== undefined}
             <div class="ehr-box">
               <span>Effective Hourly Rate (Median)</span>
@@ -311,9 +334,38 @@
   }
 
   .summary {
-    margin: 0 0 18px;
+    margin: 0 0 14px;
     font-size: 14px;
     color: var(--text-secondary);
+  }
+
+  .source-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .source-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    min-height: 36px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-surface);
+    color: var(--accent-blue);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .source-primary-btn:hover {
+    background: var(--accent-blue-bg);
+    border-color: transparent;
   }
 
   .ehr-box {
