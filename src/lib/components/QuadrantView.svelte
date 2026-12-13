@@ -11,10 +11,15 @@
   let { items, selectedId, onSelect }: Props = $props();
 
   const pad = 44;
+  const innerPadX = 28;
+  const innerPadTop = 34;
+  const innerPadBottom = 24;
   const width = 640;
   const height = 400;
   const innerW = width - pad * 2;
   const innerH = height - pad * 2;
+  const plotW = innerW - innerPadX * 2;
+  const plotH = innerH - innerPadTop - innerPadBottom;
 
   let scale = $state(1);
   let tx = $state(0);
@@ -32,10 +37,11 @@
   }
 
   function clampPan(nextTx: number, nextTy: number, k: number): { x: number; y: number } {
-    const minTx = pad + innerW - (pad + innerW) * k;
-    const maxTx = pad - pad * k;
-    const minTy = pad + innerH - (pad + innerH) * k;
-    const maxTy = pad - pad * k;
+    const overPan = 28;
+    const minTx = pad + innerW - (pad + innerW) * k - overPan;
+    const maxTx = pad - pad * k + overPan;
+    const minTy = pad + innerH - (pad + innerH) * k - overPan;
+    const maxTy = pad - pad * k + overPan;
     return {
       x: clamp(nextTx, Math.min(minTx, maxTx), Math.max(minTx, maxTx)),
       y: clamp(nextTy, Math.min(minTy, maxTy), Math.max(minTy, maxTy))
@@ -43,11 +49,11 @@
   }
 
   function baseX(costIndex: number): number {
-    return pad + (costIndex / 100) * innerW;
+    return pad + innerPadX + (costIndex / 100) * plotW;
   }
 
   function baseY(returnIndex: number): number {
-    return pad + innerH - (returnIndex / 100) * innerH;
+    return pad + innerPadTop + plotH - (returnIndex / 100) * plotH;
   }
 
   function screenX(bx: number): number {
