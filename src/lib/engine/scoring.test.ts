@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { scoreItems } from './scoring';
+import { scoreItems, sortScoredItems } from './scoring';
 import { formatCompactIdr } from './format';
 import type { ResearchItem, WorkspaceSchema } from './types';
 
@@ -123,5 +123,37 @@ describe('Objective Scoring Engine', () => {
     expect(formatCompactIdr(0)).toBe('Rp 0');
     expect(formatCompactIdr(350000)).toBe('Rp 350 rb');
     expect(formatCompactIdr(4500000)).toBe('Rp 4.5 jt');
+  });
+
+  test('sorts by newest updated_at when sort mode is newest', () => {
+    const items: ResearchItem[] = [
+      {
+        id: 'older-best',
+        title: 'Older Best',
+        summary: '',
+        tags: [],
+        status: 'candidate',
+        confidence: 0.9,
+        updated_at: '2026-12-10T10:00:00Z',
+        metrics: { cost: 100, profit: { p25: 500, p50: 1000, p75: 1500 } },
+        evidence: []
+      },
+      {
+        id: 'newer-mid',
+        title: 'Newer Mid',
+        summary: '',
+        tags: [],
+        status: 'candidate',
+        confidence: 0.7,
+        updated_at: '2026-12-13T15:00:00Z',
+        metrics: { cost: 500, profit: { p25: 200, p50: 400, p75: 600 } },
+        evidence: []
+      }
+    ];
+
+    const scored = scoreItems(items, mockSchema);
+    const byNewest = sortScoredItems(scored, 'newest');
+    expect(byNewest[0].item.id).toBe('newer-mid');
+    expect(byNewest[1].item.id).toBe('older-best');
   });
 });

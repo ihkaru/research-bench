@@ -9,10 +9,11 @@
     Check,
     Search
   } from 'lucide-svelte';
-  import { parseJsonlItems, scoreItems } from './lib/engine/scoring';
+  import { parseJsonlItems, scoreItems, sortScoredItems } from './lib/engine/scoring';
   import type {
     ItemStatus,
     ResearchItem,
+    SortMode,
     WorkspaceIndex,
     WorkspaceSchema
   } from './lib/engine/types';
@@ -29,6 +30,7 @@
   let loadError = $state('');
 
   let viewMode: 'list' | 'quadrant' | 'compare' = $state('list');
+  let sortMode: SortMode = $state('newest');
   let searchQuery = $state('');
   let hideRejected = $state(false);
   let highConfidenceOnly = $state(false);
@@ -67,6 +69,7 @@
       schema = loadedSchema;
       rawItems = loadedItems;
       activeWorkspaceId = wsId;
+      sortMode = loadedSchema.default_sort ?? 'fit_score';
 
       const savedTriage = localStorage.getItem(triageStorageKey(wsId));
       localStatuses = savedTriage ? JSON.parse(savedTriage) : {};
@@ -102,7 +105,7 @@
   });
 
   let scoredAll = $derived(
-    schema ? scoreItems(rawItems, schema, weightOverrides) : []
+    schema ? sortScoredItems(scoreItems(rawItems, schema, weightOverrides), sortMode) : []
   );
 
   let filteredItems = $derived(
@@ -234,6 +237,15 @@
       </div>
 
       <div class="filter-pills">
+        <select
+          class="pill-select"
+          aria-label="Urutkan berdasarkan"
+          bind:value={sortMode}
+        >
+          <option value="newest">Urut: Terbaru</option>
+          <option value="fit_score">Urut: Skor Fit</option>
+          <option value="confidence">Urut: Bukti Tertinggi</option>
+        </select>
         <button
           class="pill-btn"
           class:active={hideRejected}
@@ -379,7 +391,8 @@
     letter-spacing: -0.01em;
   }
 
-  .workspace-select {
+  .workspace-select,
+  .pill-select {
     padding: 8px 14px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--border-hairline);
@@ -388,6 +401,7 @@
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
+    min-height: 36px;
   }
 
   .subtitle {

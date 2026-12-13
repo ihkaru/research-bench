@@ -1,5 +1,5 @@
 import { extractNumeric } from './format';
-import type { DimensionDef, ResearchItem, ScoredItem, WorkspaceSchema } from './types';
+import type { DimensionDef, ResearchItem, ScoredItem, SortMode, WorkspaceSchema } from './types';
 
 interface MinMax {
   min: number;
@@ -101,6 +101,22 @@ export function scoreItems(
   });
 
   return scored.sort((a, b) => b.fitScore - a.fitScore);
+}
+
+export function sortScoredItems(items: ScoredItem[], mode: SortMode): ScoredItem[] {
+  const copy = [...items];
+  if (mode === 'newest') {
+    return copy.sort((a, b) => {
+      const ta = a.item.updated_at ? Date.parse(a.item.updated_at) : 0;
+      const tb = b.item.updated_at ? Date.parse(b.item.updated_at) : 0;
+      if (tb !== ta) return tb - ta;
+      return b.fitScore - a.fitScore;
+    });
+  }
+  if (mode === 'confidence') {
+    return copy.sort((a, b) => b.item.confidence - a.item.confidence || b.fitScore - a.fitScore);
+  }
+  return copy.sort((a, b) => b.fitScore - a.fitScore);
 }
 
 export function parseJsonlItems(raw: string): ResearchItem[] {

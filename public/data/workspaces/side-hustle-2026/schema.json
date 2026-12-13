@@ -1,6 +1,7 @@
 {
   "workspace_id": "side-hustle-2026",
   "title": "Benchmark Side Hustle 2026",
+  "default_sort": "newest",
   "primary_cost_key": "initial_capital",
   "secondary_cost_key": "weekly_hours",
   "primary_return_key": "monthly_net_idr",

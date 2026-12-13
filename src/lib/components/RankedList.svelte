@@ -34,6 +34,13 @@
   function effectiveStatus(scored: ScoredItem): ItemStatus {
     return localStatuses[scored.item.id] ?? scored.item.status;
   }
+
+  function formatShortDate(iso?: string): string {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+  }
 </script>
 
 <div class="list-container">
@@ -79,6 +86,10 @@
               {/if}
             </div>
             <div class="meta-line">
+              {#if scored.item.updated_at}
+                <span class="date-tag">{formatShortDate(scored.item.updated_at)}</span>
+                <span class="dot">·</span>
+              {/if}
               <span class="conf-tag" title="Evidence Confidence">
                 <ShieldCheck size={13} />
                 {Math.round(scored.item.confidence * 100)}% bukti
@@ -223,7 +234,8 @@
     color: var(--text-secondary);
   }
 
-  .conf-tag {
+  .conf-tag,
+  .date-tag {
     display: inline-flex;
     align-items: center;
     gap: 4px;

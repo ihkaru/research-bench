@@ -41,9 +41,12 @@ export interface DerivedMetricDef {
   unit?: string;
 }
 
+export type SortMode = 'newest' | 'fit_score' | 'confidence';
+
 export interface WorkspaceSchema {
   workspace_id: string;
   title: string;
+  default_sort?: SortMode;
   primary_cost_key: string;
   secondary_cost_key?: string;
   primary_return_key: string;
@@ -89,6 +92,7 @@ export interface ResearchItem {
   confidence: number;
   metrics: Record<string, MetricValue>;
   notes?: string;
+  updated_at?: string;
   steps?: PlaybookStep[];
   evidence: EvidenceItem[];
 }
