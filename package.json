@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "validate": "bun run scripts/validate-data.ts",
+    "seen": "bun run scripts/seen-urls.ts",
     "test": "bun test",
     "gauntlet": "bun run validate && bun run check && bun test && bun run build"
   },
