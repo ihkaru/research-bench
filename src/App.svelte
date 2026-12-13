@@ -41,6 +41,42 @@
   let selectedId: string | null = $state(null);
   let compareIds: string[] = $state([]);
   let copiedPatch = $state(false);
+  let hasPushedDrawerState = false;
+  let hasPushedViewState = false;
+
+  function openItemDrawer(id: string) {
+    if (selectedId === id) return;
+    selectedId = id;
+    if (!hasPushedDrawerState) {
+      hasPushedDrawerState = true;
+      history.pushState({ rbLayer: 'drawer', id }, '', `#item=${encodeURIComponent(id)}`);
+    } else {
+      history.replaceState({ rbLayer: 'drawer', id }, '', `#item=${encodeURIComponent(id)}`);
+    }
+  }
+
+  function closeItemDrawerFromUI() {
+    if (!selectedId) return;
+    selectedId = null;
+    if (hasPushedDrawerState) {
+      hasPushedDrawerState = false;
+      history.back();
+    }
+  }
+
+  function setViewMode(mode: 'list' | 'quadrant' | 'compare') {
+    if (viewMode === mode) return;
+    if (mode !== 'list' && !hasPushedViewState) {
+      hasPushedViewState = true;
+      history.pushState({ rbLayer: 'view', mode }, '', `#view=${mode}`);
+    } else if (mode === 'list' && hasPushedViewState) {
+      hasPushedViewState = false;
+      viewMode = 'list';
+      history.back();
+      return;
+    }
+    viewMode = mode;
+  }
 
   function triageStorageKey(wsId: string): string {
     return `rb_triage_${wsId}`;
@@ -91,17 +127,39 @@
     }
   }
 
-  onMount(async () => {
-    try {
-      const res = await fetch('./data/workspaces.json');
-      if (!res.ok) throw new Error('Gagal memuat workspaces.json');
-      const idx = (await res.json()) as WorkspaceIndex;
-      indexData = idx;
-      await loadWorkspace(idx.default_workspace);
-    } catch (err) {
-      loadError = err instanceof Error ? err.message : 'Gagal inisialisasi aplikasi.';
-      loading = false;
-    }
+  onMount(() => {
+    const handlePopState = () => {
+      if (selectedId !== null) {
+        hasPushedDrawerState = false;
+        selectedId = null;
+        return;
+      }
+      if (showWeights) {
+        showWeights = false;
+        return;
+      }
+      if (viewMode !== 'list') {
+        hasPushedViewState = false;
+        viewMode = 'list';
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+
+    (async () => {
+      try {
+        const res = await fetch('./data/workspaces.json');
+        if (!res.ok) throw new Error('Gagal memuat workspaces.json');
+        const idx = (await res.json()) as WorkspaceIndex;
+        indexData = idx;
+        await loadWorkspace(idx.default_workspace);
+      } catch (err) {
+        loadError = err instanceof Error ? err.message : 'Gagal inisialisasi aplikasi.';
+        loading = false;
+      }
+    })();
+
+    return () => window.removeEventListener('popstate', handlePopState);
   });
 
   let scoredAll = $derived(
@@ -216,21 +274,21 @@
         <button
           class="pill-btn"
           class:active={viewMode === 'list'}
-          onclick={() => (viewMode = 'list')}
+          onclick={() => setViewMode('list')}
         >
           <List size={15} /> Ranked
         </button>
         <button
           class="pill-btn"
           class:active={viewMode === 'quadrant'}
-          onclick={() => (viewMode = 'quadrant')}
+          onclick={() => setViewMode('quadrant')}
         >
           <ScatterChart size={15} /> Quadrant
         </button>
         <button
           class="pill-btn"
           class:active={viewMode === 'compare'}
-          onclick={() => (viewMode = 'compare')}
+          onclick={() => setViewMode('compare')}
         >
           <Columns3 size={15} /> Compare ({compareIds.length})
         </button>
@@ -321,20 +379,20 @@
           {selectedId}
           {compareIds}
           {localStatuses}
-          onSelect={(id) => (selectedId = id)}
+          onSelect={openItemDrawer}
           onToggleCompare={toggleCompare}
         />
       {:else if viewMode === 'quadrant'}
         <QuadrantView
           items={filteredItems}
           {selectedId}
-          onSelect={(id) => (selectedId = id)}
+          onSelect={openItemDrawer}
         />
       {:else}
         <CompareView
           items={compareItems}
           {schema}
-          onSelect={(id) => (selectedId = id)}
+          onSelect={openItemDrawer}
           onClearCompare={() => (compareIds = [])}
         />
       {/if}
@@ -347,7 +405,7 @@
     scored={selectedScored}
     {schema}
     localStatus={selectedScored ? localStatuses[selectedScored.item.id] : undefined}
-    onClose={() => (selectedId = null)}
+    onClose={closeItemDrawerFromUI}
     onSetStatus={handleSetStatus}
   />
 {/if}

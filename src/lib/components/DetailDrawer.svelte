@@ -15,6 +15,18 @@
 
   let activeTab: 'overview' | 'steps' | 'evidence' | 'notes' = $state('overview');
   let copiedDeepDive = $state(false);
+  let touchStartX = 0;
+
+  function onTouchStart(e: TouchEvent) {
+    touchStartX = e.changedTouches[0]?.clientX ?? 0;
+  }
+
+  function onTouchEnd(e: TouchEvent) {
+    const endX = e.changedTouches[0]?.clientX ?? 0;
+    if (endX - touchStartX > 80) {
+      onClose();
+    }
+  }
 
   $effect(() => {
     if (scored) {
@@ -48,6 +60,8 @@
       tabindex="-1"
       onclick={(e) => e.stopPropagation()}
       onkeydown={(e) => e.key === 'Escape' && onClose()}
+      ontouchstart={onTouchStart}
+      ontouchend={onTouchEnd}
     >
       <header class="drawer-header">
         <div>
